@@ -3,7 +3,8 @@
 # ──────────────────────────────────────────────────────────────────────────
 # Stage 1: build
 # ──────────────────────────────────────────────────────────────────────────
-FROM rust:1.86-bookworm AS builder
+# sqlx 0.9 needs Rust 1.94+. Keep this at or above what CI's stable builds.
+FROM rust:1.99-bookworm AS builder
 
 # sqlx + libsqlite3-sys need pkg-config and a C toolchain. The Rust image
 # ships gcc but pkg-config and the OpenSSL headers (for reqwest's

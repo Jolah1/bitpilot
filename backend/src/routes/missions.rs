@@ -343,17 +343,17 @@ async fn verify_proof(
 async fn verify_log(
     state: &AppState,
     participant_id: &str,
-    table: &str,
+    table: &'static str,
     kind: &str,
     artifact: &str,
 ) -> Result<(), AppError> {
-    // table and kind are compile-time constants from this module, never
-    // user input — safe to interpolate into the SQL.
+    // `table` is a `&'static str` literal from this module, never user
+    // input, so it is safe to interpolate. `kind` and `artifact` are bound.
     let sql = format!(
         "SELECT artifact FROM {table} \
          WHERE participant_id = ? AND kind = ? AND artifact = ?"
     );
-    let row: Option<(String,)> = sqlx::query_as(&sql)
+    let row: Option<(String,)> = sqlx::query_as(sqlx::AssertSqlSafe(sql))
         .bind(participant_id)
         .bind(kind)
         .bind(artifact)
